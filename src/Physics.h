@@ -31,9 +31,19 @@ enum class ColliderType {
 	ENEMY,
 	DAMAGE,
 	PIT,
+	CHECKPOINT,
 	UNKNOWN
 	// ..
 };
+
+// Collision categories (Box2D filter bits). Everything defaults to CAT_DEFAULT,
+// which is what the map's platforms use. The player gets its own category so
+// enemies can be told to ignore the player's body: touching an enemy is
+// resolved by the enemy itself (stomp or hurt), it never pushes the player.
+constexpr uint64_t CAT_DEFAULT = 0x0001;
+constexpr uint64_t CAT_PLAYER = 0x0002;
+constexpr uint64_t CAT_ENEMY = 0x0004;
+constexpr uint64_t CAT_ALL = 0xFFFF;
 
 // Small class to return to other modules to track position and rotation of physics bodies
 class PhysBody
@@ -52,6 +62,7 @@ public:
 	b2BodyId body;              // id instead of pointer (v3.x)
 	Entity* listener;
 	ColliderType ctype;
+	int userId = -1;            // free slot for the owner, e.g. the checkpoint index
 };
 
 // Module --------------------------------------
@@ -86,6 +97,10 @@ public:
 	// from its origin -- e.g. a foot sensor -- instead of creating a whole
 	// separate body that would have to be kept in sync every frame.
 	void AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h);
+
+	// Sets which category a body is in and which categories it collides with
+	// (all shapes of the body)
+	void SetCollisionFilter(PhysBody* p, uint64_t category, uint64_t mask);
 
 	// Invoked from our event processing
 	void BeginContact(b2ShapeId shapeA, b2ShapeId shapeB);

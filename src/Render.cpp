@@ -310,4 +310,4 @@ bool Render::DrawDebugText(const char* text, int x, int y, Uint8 r, Uint8 g, Uin
 	bool ok = SDL_RenderDebugText(renderer, x / textScale, y / textScale, text);
 	SDL_SetRenderScale(renderer, 1.0f, 1.0f);
 	return ok;
-}
+}

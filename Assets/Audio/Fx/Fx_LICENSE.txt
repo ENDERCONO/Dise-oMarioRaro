@@ -1,0 +1,2 @@
+jump.wav, enemy_kill.wav, checkpoint.wav: synthesised for this project (placeholder sounds), released under CC0 / public domain.
+coin-collision-sound-342335.wav: see its original source licence.

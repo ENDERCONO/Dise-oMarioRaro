@@ -1,6 +1,8 @@
 #include "EntityManager.h"
 #include "Player.h"
 #include "Item.h"
+#include "WalkingEnemy.h"
+#include "FlyingEnemy.h"
 #include "Engine.h"
 #include "Textures.h"
 #include "Scene.h"
@@ -59,6 +61,12 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 		break;
 	case EntityType::ITEM:
 		entity = std::make_shared<Item>();
+		break;
+	case EntityType::WALKING_ENEMY:
+		entity = std::make_shared<WalkingEnemy>();
+		break;
+	case EntityType::FLYING_ENEMY:
+		entity = std::make_shared<FlyingEnemy>();
 		break;
 	default:
 		LOG("Error in EntityManager::CreateEntity: Unknown entity type");

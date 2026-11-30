@@ -11,6 +11,7 @@
 #include "Audio.h"
 #include "Scene.h"
 #include "Map.h"
+#include "Pathfinding.h"
 #include "EntityManager.h"
 // L08: TODO 2: Add Physics Module
 #include "Physics.h"
@@ -31,6 +32,7 @@ Engine::Engine() {
     textures = std::make_shared<Textures>();
     audio = std::make_shared<Audio>();
     map = std::make_shared<Map>();
+    pathfinding = std::make_shared<Pathfinding>();
     scene = std::make_shared<Scene>();
 
     // L04: TODO 1: Register the EntityManager module
@@ -49,6 +51,7 @@ Engine::Engine() {
     AddModule(std::static_pointer_cast<Module>(audio));
 
     AddModule(std::static_pointer_cast<Module>(map));
+    AddModule(std::static_pointer_cast<Module>(pathfinding));
     // L04: TODO 1: Register the EntityManager module
     AddModule(std::static_pointer_cast<Module>(entityManager));
 

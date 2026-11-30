@@ -17,6 +17,14 @@
 		<fullscreen_window value="false"/>
 	</window>
 
+	<!-- A* pathfinding. The grid itself comes from the map layer flagged "Navigation" in Tiled. -->
+	<pathfinding>
+		<!-- At most this many path searches per frame, shared by all enemies. Anyone left over asks again next frame. -->
+		<budget maxPathsPerFrame="2"/>
+		<!-- A search gives up after this many nodes; walkers never fall further than maxFallTiles. -->
+		<search maxExpansions="3000" maxFallTiles="40"/>
+	</pathfinding>
+
 	<!-- Player tuning. Speeds are Box2D units (m/s); times are seconds. -->
 	<entitymanager>
 		<player>
@@ -30,18 +38,45 @@
 				  maxFallSpeed="18.0" coyoteTime="0.10" bufferTime="0.12"/>
 			<dash speed="14.0" duration="0.16" cooldown="0.5"/>
 			<death delay="0.5"/>
+			<respawn protection="1.0"/>
+			<!-- Spikes do not hurt while the player rises through them faster than this (m/s) -->
+			<spikes riseSpeed="1.0"/>
 			<audiofx path="Assets/Audio/Fx/coin-collision-sound-342335.wav"/>
 			<jumpfx path="Assets/Audio/Fx/jump.wav"/>
-			<spawnfx path="Assets/Audio/Fx/spawn.wav"/>
-			<dashfx path="Assets/Audio/Fx/dash.wav"/>
 		</player>
+
+		<!-- Speeds are m/s (50 px = 1 m). Perception range / patrol range are in pixels (32 px = 1 tile). -->
+		<walkingenemy>
+			<texture path="Assets/Textures/WalkingEnemy.png"/>
+			<animations tsx="Assets/Textures/WalkingEnemy.tsx" idle="0" move="16" die="32"/>
+			<frame width="80" height="80"/>
+			<hitbox width="26" height="56"/>
+			<movement patrolSpeed="1.0" chaseSpeed="2.2" gravityScale="3.0" maxFallSpeed="14.0"/>
+			<perception range="192" loseFactor="1.4" lineOfSight="true" loseSightTime="1.5"/>
+			<patrol range="160"/>
+			<repath interval="0.4"/>
+			<death duration="0.45"/>
+		</walkingenemy>
+
+		<flyingenemy>
+			<texture path="Assets/Textures/FlyingEnemy.png"/>
+			<animations tsx="Assets/Textures/FlyingEnemy.tsx" idle="0" move="16" die="32"/>
+			<frame width="40" height="40" offsetY="0"/>
+			<hitbox width="24" height="24"/>
+			<movement patrolSpeed="1.2" chaseSpeed="2.6" bobAmplitude="0.5" bobFrequency="3.0"/>
+			<perception range="256" loseFactor="1.4" lineOfSight="true" loseSightTime="1.5"/>
+			<patrol range="224"/>
+			<repath interval="0.4"/>
+			<death duration="0.45"/>
+		</flyingenemy>
 	</entitymanager>
 
 	<!-- One <level> per map; Assignment 2 adds id="2". -->
 	<scene>
 		<level id="1" path="Assets/Maps/" file="Mapa.tmx"
-			   music="Assets/Audio/Music/gameplay.wav"/>
-		<helpfx path="Assets/Audio/Fx/help.wav"/>
+			   music="Assets/Audio/Music/level-iv-339695.wav"/>
+		<checkpoint texture="Assets/Textures/FlagIdle.png" capturedTexture="Assets/Textures/FlagCaptured.png" frames="3" frameWidth="38" frameHeight="56" frameTime="0.15"/>
+		<fx kill="Assets/Audio/Fx/enemy_kill.wav" checkpoint="Assets/Audio/Fx/checkpoint.wav"/>
 	</scene>
 
-</config>
+</config>

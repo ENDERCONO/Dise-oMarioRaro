@@ -32,6 +32,16 @@ public:
 
 	bool IsDead() const { return dead; }
 
+	// Right after a respawn the player cannot be hurt for a moment, so an enemy
+	// standing on the checkpoint does not kill them in a loop
+	bool IsInvulnerable() const { return invulnTimer > 0.0f; }
+
+	// Small hop after stomping an enemy
+	void Bounce();
+
+	// Puts the player at `p` standing still and alive: used by respawn and by loading a save
+	void TeleportTo(const Vector2D& p);
+
 	bool godMode = false;
 	std::vector<std::string> GetDebugLines() const;
 
@@ -39,6 +49,7 @@ public:
 
 	// L08: TODO 6: Define OnCollision function for the player.
 	void OnCollision(PhysBody* physA, PhysBody* physB);
+	void OnCollisionEnd(PhysBody* physA, PhysBody* physB);
 
 public:
 
@@ -79,8 +90,6 @@ private:
 	void UpdateTimers(float dt);
 	void Move();
 	void Jump();
-	void UpdateJumpSound(float dt);
-	void StopJumpSound();
 	void Dash(float dt);
 	void ApplyGravity();
 	void UpdateAnimation();
@@ -116,15 +125,14 @@ private:
 	// Audio fx
 	int pickCoinFxId;
 	int jumpFxId = 0;
-	int spawnFxId = 0;
-	int dashFxId = 0;
 
-	// Jump sound tracking
-	bool  jumpSoundActive = false;
-	float jumpAirTime = 0.0f;      // seconds since takeoff
-	float jumpSoundPos = 0.0f;     // how much of the sound has played (s)
-	float jumpSoundLen = 0.0f;     // total sound length (s)
-	float jumpStartY = 0.0f;       // y (px) at takeoff
+	// Spikes only hurt when the player is NOT moving up through them. We count the spike
+	// sensors the player overlaps and check the vertical speed every frame.
+	int damageContacts = 0;
+	float spikeRiseSpeed = 1.0f;    // m/s upwards or faster = passing through safely
+
+	float spawnProtection = 1.0f;   // s of invulnerability after a respawn
+	float invulnTimer = 0.0f;
 
 	// L10: TODO 5: Player's animation clips, loaded from a TSX in Start()
 	// ..

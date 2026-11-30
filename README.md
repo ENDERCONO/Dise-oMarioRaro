@@ -1,66 +1,47 @@
-# [Spikewood] — v0.1-alpha
+# Platformer — Assignment 2 (Enemies, Pathfinding and Save State)
 
-**[Parry God]** — Alejandro Pérez, Ian León  
-Assignment 1 · Platformer
+**Video Game Development (804237 DESVJ) · CITM UPC · 2026-27**
 
-## The game
-
-A short precision platformer. Guide the little blue creature through a forest full of pits and spikes, from the first clearing to the far end of the map, using jumps, short hops and a mid-air dash.
-
-Not included yet: enemies, UI, an end-of-level trigger and more than one level.
+A platformer where the level is now hunted: walking and flying enemies notice you,
+find their own way across the map to reach you, and the game can be saved and restored.
 
 ## How to play
-
-Download `Spikewood.zip`, unzip it and run `Game.exe`.  
-Keep `config.xml` and the `Assets` folder next to the executable.
-
-| Key | Action |
-|---|---|
-| `A` / `D` | Move left / right |
-| `SPACE` or `W` | Jump (hold for a high jump, tap for a short hop) |
-| `LEFT SHIFT` or `E` | Dash |
-| `ESC` | Quit |
-
-Cross the level from left to right. Falling into a pit or touching spikes kills you, and you respawn at the start.
-
-### Debug keys
+Reach the end of the level. Jump on enemies to destroy them; touching them any other
+way kills you. Touch a flag (checkpoint) to save automatically and set your respawn point.
 
 | Key | Action |
 |---|---|
-| `H` | Show / hide the help menu |
-| `F9` | Draw colliders and logic |
-| `F10` | God mode |
-| `F11` | Enable / disable the 30 fps cap |
+| A / D | Move |
+| W / Space | Jump (variable height) |
+| Shift / E | Dash |
+| Esc | Quit |
 
-## Features in this release
+## Debug keys
+| Key | Action |
+|---|---|
+| H | Show / hide the help menu |
+| F5 | Save the current game state |
+| F6 | Load the last saved state |
+| F9 | Colliders, logic, enemy paths, perception ranges and pathfinding stats |
+| F10 | God mode: fly (WASD), cannot be killed |
+| F11 | Enable / disable the 30 fps cap |
 
-**Player** — Inherits from `Entity` and is managed by `EntityManager`. Dynamic Box2D capsule body with fixed rotation. Movement and jump are driven by Box2D and normalised with delta time. Each action is its own function (`Move()`, `Jump()`, `Dash()`, `ApplyGravity()`, `Die()`, `Respawn()`...). Animations idle, walk, jump and die, with the sprite facing the direction of travel. Ground detection from the Box2D contact normals. Death by falling into a pit or touching spikes, and respawn at the spawn point defined in the map. The camera follows the player and stops at the map edges.
+## What is implemented
+- **Walking enemy** (`WalkingEnemy`): patrols a platform, turns at ledges/walls; when it sees you it walks and **falls** down to lower platforms along an A* path. 5 in the level.
+- **Flying enemy** (`FlyingEnemy`): patrols in the air; chases along an A* path through free tiles (8 directions, no corner cutting). 4 in the level.
+- Both inherit from `Entity` (through the shared `Enemy` base) and are created, updated, drawn and cleaned up by `EntityManager`.
+- **Perception**: patrol → chase inside the range, back to patrol when you get away (hysteresis) — **plus line of sight** (extra): a wall hides you.
+- **Killing**: jump on an enemy → death animation + sound + player bounce.
+- **Spawns from the map**: the `Enemies` object layer in `Mapa.tmx` (`type` = `WalkingEnemy` / `FlyingEnemy`).
+- **Pathfinding** (`NavGrid` + `Pathfinding` module): grid built from the tile layer flagged `Navigation` in Tiled; path recalculated every 0.4 s while chasing; drawn live with **F9**.
+- **Save / load**: F5 / F6 write `savegame.xml` next to the exe (player, checkpoint, every enemy's position and dead flag). The authored map in `Assets` is never touched.
+- **Checkpoints**: `Checkpoints` object layer; autosave + sound + message + flag turns green; dying respawns at the last checkpoint passed (1 s spawn protection).
+- **Audio**: jump, enemy kill, checkpoint fx, level music.
+- **Extra — pathfinding budget**: at most `maxPathsPerFrame` searches per frame (config.xml); the F9 overlay shows paths/frame, A* nodes and ms.
+- **Extra — line-of-sight perception.**
 
-**Map** — Made in Tiled and saved as `.tmx`, loaded and drawn orthographically. Layers: Background, Trees, Decoration, Platforms, Collisions and a Spawn object layer. Colliders are created once at load time from the Collisions layer using Box2D, with three types: platform, damage and pit. Loading and unloading are organised so more levels can be added (levels are listed in `config.xml`).
+## Editing the level
+In Tiled: add point objects to `Enemies` (class `WalkingEnemy`/`FlyingEnemy`), rectangles to `Checkpoints`, and edit the `Collisions` layer — enemies' navigation follows it (`Navigation` property).
 
-**Data from files** — `config.xml` holds the window, frame rate, vsync, map, music and sound paths, and the player parameters (speed, jump force, gravity tuning, dash, hitbox, texture, frame size). Animations are defined in Tiled and loaded from `PlayerBlue.tsx`.
-
-**Engine** — 60 fps cap with vsync off, read from `config.xml`. Box2D runs with a fixed time step, so physics do not depend on the frame rate. The window title shows FPS, average FPS, last-frame ms and vsync on/off.
-
-## Extra features
-
-- **Dash.** `LEFT SHIFT` / `E`, with speed, duration and cooldown in `config.xml`.
-- **Drop shadow.** A shadow under the player that shrinks with height.
-
-## Known issues
-
-- At very low frame rates (for example 16 fps) the dash lasts a few ms longer, because its duration is counted in whole frames.
-
-## Credits
-
-Tilesets, sprites, music and sound effects we did not make. Licence files are included next to each asset in `Assets/`.
-
-- Player spritesheet — [author], [licence]
-- Forest tileset and trees — [author], [licence]
-- Grass, dirt and rock tiles — [author], [licence]
-- Music — [author], [licence]
-- Sound effects — [author], [licence]
-
-## Team
-
-Alejandro and Ian worked mostly together on Alejandro's computer, so most commits come from his account. Ian also worked separately and sent his changes by email (player sprites and animations, camera changes), which Alejandro merged. The full breakdown is in the work division document delivered on Atenea.
+## Credits / licences
+Code: see `LICENSE`. Enemy art and new sound fx are original placeholders (CC0), licence files next to the assets.

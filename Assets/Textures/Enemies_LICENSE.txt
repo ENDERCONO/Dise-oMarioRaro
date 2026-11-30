@@ -1,0 +1,1 @@
+WalkingEnemy.png and FlyingEnemy.png (+ .tsx): drawn procedurally for this project (placeholder art), released under CC0 / public domain.

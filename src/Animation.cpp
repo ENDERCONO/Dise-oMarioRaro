@@ -155,3 +155,8 @@ bool AnimationSet::Has(const std::string& name) const
 {
 	return clips.find(name) != clips.end();
 }
+
+bool AnimationSet::IsCurrentFinished() const
+{
+	return Has(currentName) && clips.at(currentName).HasFinishedOnce();
+}

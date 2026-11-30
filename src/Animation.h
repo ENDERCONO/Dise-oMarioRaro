@@ -50,6 +50,9 @@ public:
 	const std::string& GetCurrentName() const;
 	bool Has(const std::string& name) const;
 
+	// True once the current clip has played to its end (clips that loop never finish)
+	bool IsCurrentFinished() const;
+
 private:
 	int tileWidth = 0;
 	int tileHeight = 0;

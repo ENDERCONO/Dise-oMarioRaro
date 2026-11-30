@@ -8,9 +8,9 @@
 #include "Physics.h"
 #include "Audio.h"
 #include "Map.h"
+#include "Scene.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdio>
 
 Player::Player() : Entity(EntityType::PLAYER)
@@ -61,16 +61,7 @@ bool Player::Start()
 
 	// Audio effect path from config.xml
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
-
-	// Jump sound
 	jumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("jumpfx").attribute("path").as_string());
-	jumpSoundLen = Engine::GetInstance().audio->GetFxDuration(jumpFxId);
-
-	// Respawn sound
-	spawnFxId = Engine::GetInstance().audio->LoadFx(parameters.child("spawnfx").attribute("path").as_string());
-
-	// Dash sound
-	dashFxId = Engine::GetInstance().audio->LoadFx(parameters.child("dashfx").attribute("path").as_string());
 
 	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
 	// Capsule + fixed rotation: no rolling, and no bumping over the seams between tile rectangles
@@ -85,6 +76,10 @@ bool Player::Start()
 	b2Body_EnableSleep(pbody->body, false);
 	Engine::GetInstance().physics->SetDebugColor(pbody, 0x33CCFF); // cyan in F9 view
 
+	// Own collision category: enemies ignore the player's body (touching an enemy is
+	// handled by the enemy: stomp or hurt), everything else still collides with it.
+	Engine::GetInstance().physics->SetCollisionFilter(pbody, CAT_PLAYER, CAT_ALL);
+
 	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
 
@@ -98,6 +93,16 @@ bool Player::Start()
 // own function below (Move, Jump, Dash, ApplyGravity, ...).
 bool Player::Update(float dt)
 {
+	if (invulnTimer > 0.0f) invulnTimer -= dt;
+
+	// Directional spikes: touching them while rising is safe; falling onto them,
+	// standing in them or walking into them from the side is not
+	if (!dead && damageContacts > 0)
+	{
+		const float vy = Engine::GetInstance().physics->GetYVelocity(pbody);   // +y is down
+		if (vy > -spikeRiseSpeed) Die();
+	}
+
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F10) == KEY_DOWN)
 		ToggleGodMode();
 
@@ -113,7 +118,6 @@ bool Player::Update(float dt)
 		isGround = CheckGround();
 		UpdateTimers(dt);
 		ReadInput();
-		UpdateJumpSound(dt);
 
 		velocity = physics->GetLinearVelocity(pbody);
 		Dash(dt);
@@ -156,6 +160,8 @@ void Player::LoadParameters()
 	dashCooldown = dash.attribute("cooldown").as_float(dashCooldown);
 
 	deathDelay = parameters.child("death").attribute("delay").as_float(deathDelay);
+	spawnProtection = parameters.child("respawn").attribute("protection").as_float(spawnProtection);
+	spikeRiseSpeed = parameters.child("spikes").attribute("riseSpeed").as_float(spikeRiseSpeed);
 }
 
 void Player::ReadInput()
@@ -199,61 +205,8 @@ void Player::Jump()
 		jumpBufferTimer = 0.0f;
 		coyoteTimer = 0.0f;
 		isGround = false;
-
-		// Jump sound starts on takeoff, UpdateJumpSound() keeps it in sync
-		if (Engine::GetInstance().audio->PlayFxTracked(jumpFxId)) {
-			jumpSoundActive = true;
-			jumpAirTime = 0.0f;
-			jumpSoundPos = 0.0f;
-			jumpStartY = position.getY();
-		}
+		Engine::GetInstance().audio->PlayFx(jumpFxId);
 	}
-}
-
-void Player::StopJumpSound()
-{
-	if (!jumpSoundActive) return;
-	Engine::GetInstance().audio->StopFxTracked(0.05f);   // 50 ms fade-out, no click
-	jumpSoundActive = false;
-}
-
-void Player::UpdateJumpSound(float dt)
-{
-	if (!jumpSoundActive) return;
-	Audio* audio = Engine::GetInstance().audio.get();
-
-	jumpAirTime += dt;
-
-	// 1) Landing -> stop the sound. The 0.08 s guard is because the ground
-	//    contact can still be alive for a frame or two right after takeoff.
-	if (isGround && jumpAirTime > 0.08f) {
-		StopJumpSound();
-		return;
-	}
-
-	// 2) Estimate how long the jump still has to last (same formulas as ApplyGravity)
-	float g = -GRAVITY_Y;                                                   // 8 m/s^2
-	float vy = Engine::GetInstance().physics->GetLinearVelocity(pbody).y;    // < 0 = going up
-	float h = (jumpStartY - position.getY()) / PIXELS_PER_METER;            // m above takeoff
-
-	float tUp = 0.0f, apex = h;
-	if (vy < 0.0f) {
-		float rise = jumpHeld ? riseGravityScale : cutGravityScale;   // key held -> long, released -> short
-		tUp = -vy / (g * rise);
-		apex = h + (vy * vy) / (2.0f * g * rise);
-	}
-	if (apex < 0.1f) apex = 0.1f;                                    // avoid dividing by ~0
-	float tDown = std::sqrt(2.0f * apex / (g * fallGravityScale));
-	float airLeft = tUp + tDown;
-
-	// 3) Speed so the remaining sound ends right when we land
-	float soundLeft = jumpSoundLen - jumpSoundPos;
-	float ratio = 1.0f;
-	if (soundLeft > 0.0f && airLeft > 0.0f)
-		ratio = std::clamp(soundLeft / airLeft, 0.8f, 1.25f);         // clamp: avoid weird pitch
-
-	audio->SetFxTrackedSpeed(ratio);
-	jumpSoundPos += dt * ratio;                                      // sound time advances at 'ratio'
 }
 
 void Player::Dash(float dt)
@@ -262,7 +215,6 @@ void Player::Dash(float dt)
 		dashing = true;
 		canDash = false;
 		dashTimer = dashDuration;
-		Engine::GetInstance().audio->PlayFx(dashFxId);
 	}
 	if (!dashing) return;
 
@@ -298,7 +250,6 @@ void Player::UpdateAnimation()
 void Player::ToggleGodMode()
 {
 	godMode = !godMode;
-	StopJumpSound();
 	dashing = false;
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0.0f, 0.0f);
 	if (godMode && dead) Respawn();
@@ -327,12 +278,7 @@ void Player::UpdateDead(float dt)
 	b2Body_SetGravityScale(pbody->body, 0.0f);
 
 	deathTimer -= dt;
-	if (deathTimer <= 0.0f) {
-		Respawn();
-		// Only if the respawn really happened (it can fail if the map has no Spawn layer;
-		// without this check the sound would repeat every frame)
-		if (!dead) Engine::GetInstance().audio->PlayFx(spawnFxId);
-	}
+	if (deathTimer <= 0.0f) Respawn();
 }
 
 void Player::SyncPositionFromBody()
@@ -375,7 +321,6 @@ void Player::Die()
 {
 	if (dead || godMode) return;   // god mode: nothing can kill the player
 	dead = true;
-	StopJumpSound();
 	deathTimer = deathDelay;
 	anims.SetCurrent("die");
 	dashing = false;
@@ -384,17 +329,25 @@ void Player::Die()
 
 void Player::Respawn()
 {
-	Map* map = Engine::GetInstance().map.get();
-	if (!map->hasSpawn) {
-		LOG("ERROR: the map has no 'Spawn' object layer, cannot respawn");
+	// The last checkpoint passed, or the map's spawn point if none has been
+	Vector2D p = Engine::GetInstance().scene->GetRespawnPoint();
+	if (!Engine::GetInstance().map->hasSpawn && p.getX() == 0.0f && p.getY() == 0.0f)
+	{
+		LOG("ERROR: the map has no 'Spawn' object layer and no checkpoint, cannot respawn");
 		return;
 	}
-	Vector2D p = map->spawnPoint;
 
+	TeleportTo(p);
+	invulnTimer = spawnProtection;
+}
+
+void Player::TeleportTo(const Vector2D& p)
+{
 	pbody->SetPosition((int)p.getX(), (int)p.getY());
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, 0.0f, 0.0f);
 	position = p;
 
+	damageContacts = 0;
 	dead = false;
 	deathTimer = 0.0f;
 	dashing = false;
@@ -403,6 +356,14 @@ void Player::Respawn()
 	jumpBufferTimer = 0.0f;
 	dashCooldownTimer = 0.0f;
 	anims.SetCurrent("idle");
+}
+
+void Player::Bounce()
+{
+	// Same as the start of a jump, a bit weaker; the next Update() reads this velocity
+	Engine::GetInstance().physics->SetYVelocity(pbody, -jumpSpeed * 0.7f);
+	coyoteTimer = 0.0f;
+	isGround = false;
 }
 
 void Player::UpdateCamera()
@@ -519,8 +480,13 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 
 		break;
 	case ColliderType::DAMAGE:
+		++damageContacts;       // not deadly by itself: see Update()
+		break;
 	case ColliderType::PIT:
 		Die();
+		break;
+	case ColliderType::CHECKPOINT:
+		if (!dead) Engine::GetInstance().scene->OnCheckpointReached(physB->userId);
 		break;
 	case ColliderType::UNKNOWN:
 		LOG("Collision UNKNOWN");
@@ -528,4 +494,9 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB)
 	default:
 		break;
 	}
+}
+
+void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB)
+{
+	if (physB->ctype == ColliderType::DAMAGE && damageContacts > 0) --damageContacts;
 }

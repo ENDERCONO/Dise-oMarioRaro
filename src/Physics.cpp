@@ -253,6 +253,21 @@ void Physics::AddSensorShape(PhysBody* p, int offsetX, int offsetY, int w, int h
 	b2CreatePolygonShape(p->body, &sdef, &box);
 }
 
+void Physics::SetCollisionFilter(PhysBody* p, uint64_t category, uint64_t mask)
+{
+	if (!p || B2_IS_NULL(p->body)) return;
+
+	b2ShapeId shapes[8];
+	const int count = b2Body_GetShapes(p->body, shapes, 8);
+	for (int i = 0; i < count; ++i)
+	{
+		b2Filter filter = b2Shape_GetFilter(shapes[i]);
+		filter.categoryBits = category;
+		filter.maskBits = mask;
+		b2Shape_SetFilter(shapes[i], filter);
+	}
+}
+
 //
 bool Physics::PostUpdate()
 {

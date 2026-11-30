@@ -4,6 +4,7 @@
 #include "Map.h"
 #include "Log.h"
 #include "Physics.h"
+#include "Pathfinding.h"
 
 #include <iterator>
 
@@ -96,6 +97,8 @@ bool Map::UnLoad()
 
 	colliderGid = damageGid = pitGid = 0;
 	hasSpawn = false;
+	enemySpawns.clear();
+	checkpoints.clear();
 	mapLoaded = false;
 
 	return true;
@@ -247,6 +250,60 @@ bool Map::Load(std::string path, std::string fileName)
 		}
 		if (!hasSpawn) LOG("Map has no 'Spawn' object layer, player keeps its default position");
 
+		// Enemies: every <object> of the object layer named "Enemies". The class
+		// ("type" in the TMX) says what to spawn, the position says where.
+		enemySpawns.clear();
+		for (pugi::xml_node group = mapNode.child("objectgroup"); group; group = group.next_sibling("objectgroup"))
+		{
+			if (std::string(group.attribute("name").as_string()) != "Enemies") continue;
+			for (pugi::xml_node obj = group.child("object"); obj; obj = obj.next_sibling("object"))
+			{
+				EnemySpawn spawn;
+				spawn.id = obj.attribute("id").as_int();
+				spawn.type = obj.attribute("type").as_string();
+				if (spawn.type.empty()) spawn.type = obj.attribute("class").as_string();
+				if (spawn.type.empty()) spawn.type = obj.attribute("name").as_string();
+
+				float x = obj.attribute("x").as_float();
+				float y = obj.attribute("y").as_float();
+				// A rectangle object has its origin at the top-left: use its centre
+				x += obj.attribute("width").as_float() * 0.5f;
+				y += obj.attribute("height").as_float() * 0.5f;
+				spawn.pos = Vector2D(x, y);
+
+				enemySpawns.push_back(spawn);
+			}
+		}
+		LOG("Map: %d enemy spawns", (int)enemySpawns.size());
+
+		// Checkpoints: rectangle objects in the layer named "Checkpoints". Each one
+		// becomes a sensor; the player touching it triggers Player::OnCollision.
+		checkpoints.clear();
+		for (pugi::xml_node group = mapNode.child("objectgroup"); group; group = group.next_sibling("objectgroup"))
+		{
+			if (std::string(group.attribute("name").as_string()) != "Checkpoints") continue;
+			for (pugi::xml_node obj = group.child("object"); obj; obj = obj.next_sibling("object"))
+			{
+				CheckpointDef cp;
+				cp.id = obj.attribute("id").as_int();
+				cp.pos = Vector2D(obj.attribute("x").as_float(), obj.attribute("y").as_float());
+				cp.w = (int)obj.attribute("width").as_float(32.0f);
+				cp.h = (int)obj.attribute("height").as_float(96.0f);
+				if (cp.w <= 0) cp.w = 32;
+				if (cp.h <= 0) cp.h = 96;
+
+				Physics* physics = Engine::GetInstance().physics.get();
+				PhysBody* sensor = physics->CreateRectangleSensor((int)cp.pos.getX() + cp.w / 2, (int)cp.pos.getY() + cp.h / 2, cp.w, cp.h, bodyType::STATIC);
+				sensor->ctype = ColliderType::CHECKPOINT;
+				sensor->userId = (int)checkpoints.size();   // index into `checkpoints`
+				physics->SetDebugColor(sensor, 0xFFDD33);   // yellow in F9 view
+				colliders.push_back(sensor);
+
+				checkpoints.push_back(cp);
+			}
+		}
+		LOG("Map: %d checkpoints", (int)checkpoints.size());
+
 
 		// L06: TODO 5: LOG all the data loaded, iterating all tilesets
 		if (ret == true)
@@ -363,3 +420,46 @@ bool Map::FindGroundBelow(float x, float y, float maxDist, float& groundY) const
 	if (found) groundY = best;
 	return found;
 }	
+
+// Builds the pathfinding grid from the map's own tile layers, so changing the
+// level in Tiled changes where enemies can go. A layer takes part when its
+// "Navigation" property is true. The tiles are read the same way the
+// colliders are: the collider tile is solid, the damage and pit tiles are hazards.
+bool Map::BuildNavigationGrid(std::vector<uint8_t>& cells, int& w, int& h) const
+{
+	if (!mapLoaded) return false;
+
+	w = mapData.width;
+	h = mapData.height;
+	cells.assign((size_t)w * (size_t)h, NAV_FREE);
+
+	// Prefer layers flagged "Navigation"; older maps only have "Collision"
+	bool anyNavigation = false;
+	for (const auto& layer : mapData.layers)
+	{
+		const Properties::Property* p = layer.properties.GetProperty("Navigation");
+		if (p != nullptr && p->value) anyNavigation = true;
+	}
+	const char* flag = anyNavigation ? "Navigation" : "Collision";
+
+	for (const auto& layer : mapData.layers)
+	{
+		const Properties::Property* p = layer.properties.GetProperty(flag);
+		if (p == nullptr || !p->value) continue;
+
+		for (int j = 0; j < mapData.height; ++j)
+		{
+			for (int i = 0; i < mapData.width; ++i)
+			{
+				const unsigned int gid = layer.Get(i, j);
+				if (gid == 0) continue;
+
+				uint8_t& cell = cells[(size_t)j * w + i];
+				if ((int)gid == colliderGid) cell = NAV_SOLID;
+				else if (cell != NAV_SOLID && ((int)gid == damageGid || (int)gid == pitGid)) cell = NAV_HAZARD;
+			}
+		}
+	}
+
+	return true;
+}
