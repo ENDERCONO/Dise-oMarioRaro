@@ -92,20 +92,20 @@ struct MapData
 	std::vector<MapLayer> layers;
 };
 
-// An enemy placed in Tiled: a point object in the "Enemies" object layer.
-// Its `type` field ("WalkingEnemy" / "FlyingEnemy") says which class to create.
+//An enemy placed in Tiled in "Enemies" object layer.
+//Its "type" field ("WalkingEnemy"/"FlyingEnemy") says which class to create.
 struct EnemySpawn
 {
-	int id = 0;              // the Tiled object id, stable across runs: used by save/load
+	int id = 0;//the Tiled object id, stable across runs: used by save/load
 	std::string type;
-	Vector2D pos;            // centre of the enemy, in pixels
+	Vector2D pos;//centre of the enemy in px
 };
 
-// A checkpoint placed in Tiled: a rectangle object in the "Checkpoints" layer.
+// A checkpoint placed in Tiled in the "Checkpoints" layer.
 struct CheckpointDef
 {
 	int id = 0;
-	Vector2D pos;            // top-left corner, in pixels
+	Vector2D pos;//top-left corner, in px
 	int w = 32;
 	int h = 96;
 };
@@ -151,10 +151,8 @@ public:
 	Vector2D GetMapSizeInPixels();
 	bool FindGroundBelow(float x, float y, float maxDist, float& groundY) const;
 
-	// --- Pathfinding data: read from the map, never hardcoded ---
-	// Fills one byte per tile (NavCellType: 0 free, 1 solid, 2 hazard) from the
-	// tile layers whose "Navigation" property is true in Tiled. If no layer has
-	// that property it falls back to the layers marked "Collision".
+	//Pathfinding data: read from the map.
+	//Fills one byte per tile (NavCellType: 0 free, 1 solid, 2 danger) from the tile layers whose "Navigation" property is true in Tiled. If no layer has that property it falls back to the layers marked "Collision".
 	bool BuildNavigationGrid(std::vector<uint8_t>& cells, int& w, int& h) const;
 
 	int GetWidthInTiles() const { return mapData.width; }
@@ -169,8 +167,8 @@ public:
 	bool hasSpawn = false;
 
 	// Objects read from the map's object layers
-	std::vector<EnemySpawn> enemySpawns;        // layer "Enemies"
-	std::vector<CheckpointDef> checkpoints;     // layer "Checkpoints"
+	std::vector<EnemySpawn> enemySpawns;
+	std::vector<CheckpointDef> checkpoints; 
 
 	std::string mapFileName;
 	std::string mapPath;

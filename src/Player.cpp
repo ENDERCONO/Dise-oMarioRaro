@@ -76,8 +76,7 @@ bool Player::Start()
 	b2Body_EnableSleep(pbody->body, false);
 	Engine::GetInstance().physics->SetDebugColor(pbody, 0x33CCFF); // cyan in F9 view
 
-	// Own collision category: enemies ignore the player's body (touching an enemy is
-	// handled by the enemy: stomp or hurt), everything else still collides with it.
+	//Enemies ignore the player's body (touching an enemy is handled by the enemy, stomp or hurt), everything else still collides with it.
 	Engine::GetInstance().physics->SetCollisionFilter(pbody, CAT_PLAYER, CAT_ALL);
 
 	// L08: TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
@@ -95,8 +94,7 @@ bool Player::Update(float dt)
 {
 	if (invulnTimer > 0.0f) invulnTimer -= dt;
 
-	// Directional spikes: touching them while rising is safe; falling onto them,
-	// standing in them or walking into them from the side is not
+	//Directional spikes where touching them while going up doesn't kill u for a smooth gameplay experience and removing "unfairness"
 	if (!dead && damageContacts > 0)
 	{
 		const float vy = Engine::GetInstance().physics->GetYVelocity(pbody);   // +y is down
@@ -329,11 +327,11 @@ void Player::Die()
 
 void Player::Respawn()
 {
-	// The last checkpoint passed, or the map's spawn point if none has been
+	//Respawn and spawn 
 	Vector2D p = Engine::GetInstance().scene->GetRespawnPoint();
 	if (!Engine::GetInstance().map->hasSpawn && p.getX() == 0.0f && p.getY() == 0.0f)
 	{
-		LOG("ERROR: the map has no 'Spawn' object layer and no checkpoint, cannot respawn");
+		LOG("Map has no spawn or respawn");
 		return;
 	}
 
@@ -360,7 +358,7 @@ void Player::TeleportTo(const Vector2D& p)
 
 void Player::Bounce()
 {
-	// Same as the start of a jump, a bit weaker; the next Update() reads this velocity
+	//bounce for when jumping on an enemy like a small jump
 	Engine::GetInstance().physics->SetYVelocity(pbody, -jumpSpeed * 0.7f);
 	coyoteTimer = 0.0f;
 	isGround = false;

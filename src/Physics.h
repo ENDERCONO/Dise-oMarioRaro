@@ -36,16 +36,12 @@ enum class ColliderType {
 	// ..
 };
 
-// Collision categories (Box2D filter bits). Everything defaults to CAT_DEFAULT,
-// which is what the map's platforms use. The player gets its own category so
-// enemies can be told to ignore the player's body: touching an enemy is
-// resolved by the enemy itself (stomp or hurt), it never pushes the player.
 constexpr uint64_t CAT_DEFAULT = 0x0001;
 constexpr uint64_t CAT_PLAYER = 0x0002;
 constexpr uint64_t CAT_ENEMY = 0x0004;
 constexpr uint64_t CAT_ALL = 0xFFFF;
 
-// Small class to return to other modules to track position and rotation of physics bodies
+//Small class to return to other modules to track position and rotation of physics bodies
 class PhysBody
 {
 public:
@@ -59,10 +55,10 @@ public:
 	int   RayCast(int x1, int y1, int x2, int y2, float& normal_x, float& normal_y) const;
 
 public:
-	b2BodyId body;              // id instead of pointer (v3.x)
+	b2BodyId body; //id instead of pointer
 	Entity* listener;
 	ColliderType ctype;
-	int userId = -1;            // free slot for the owner, e.g. the checkpoint index
+	int userId = -1; //free slot for the owner for checkpoint index
 };
 
 // Module --------------------------------------

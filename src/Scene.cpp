@@ -70,7 +70,7 @@ bool Scene::Start()
 {
 	Engine& engine = Engine::GetInstance();
 
-	// Sounds for killing an enemy and reaching a checkpoint (<scene><fx .../> in config.xml)
+	//Sounds for killing an enemy and reaching a checkpoint
 	pugi::xml_node fx = configParameters.child("fx");
 	killFxId = engine.audio->LoadFx(fx.attribute("kill").as_string());
 	checkpointFxId = engine.audio->LoadFx(fx.attribute("checkpoint").as_string());
@@ -91,7 +91,7 @@ bool Scene::Start()
 	return true;
 }
 
-// Creates one enemy per object of the map's "Enemies" layer, through EntityManager
+//Creates one enemy per object of the map's "Enemies" layer using EntityManager
 void Scene::SpawnEnemies()
 {
 	Engine& engine = Engine::GetInstance();
@@ -465,4 +465,4 @@ bool Scene::CleanUp()
 	}
 
 	return true;
-}
+}

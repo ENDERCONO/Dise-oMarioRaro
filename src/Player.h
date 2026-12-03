@@ -32,14 +32,12 @@ public:
 
 	bool IsDead() const { return dead; }
 
-	// Right after a respawn the player cannot be hurt for a moment, so an enemy
-	// standing on the checkpoint does not kill them in a loop
 	bool IsInvulnerable() const { return invulnTimer > 0.0f; }
 
-	// Small hop after stomping an enemy
+	// Small bounce after stomping an enemy
 	void Bounce();
 
-	// Puts the player at `p` standing still and alive: used by respawn and by loading a save
+	// Puts the player at "p" standing still and alive, used by respawn and by loading a save
 	void TeleportTo(const Vector2D& p);
 
 	bool godMode = false;

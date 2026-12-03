@@ -50,7 +50,7 @@ public:
 	const std::string& GetCurrentName() const;
 	bool Has(const std::string& name) const;
 
-	// True once the current clip has played to its end (clips that loop never finish)
+	//True once urrent clip has played to its end
 	bool IsCurrentFinished() const;
 
 private:

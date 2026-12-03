@@ -75,8 +75,8 @@
 	<scene>
 		<level id="1" path="Assets/Maps/" file="Mapa.tmx"
 			   music="Assets/Audio/Music/level-iv-339695.wav"/>
-		<checkpoint texture="Assets/Textures/FlagIdle.png" capturedTexture="Assets/Textures/FlagCaptured.png" frames="3" frameWidth="38" frameHeight="56" frameTime="0.15"/>
+		<checkpoint texture="Assets/Textures/FlagIdle.png" capturedTexture="Assets/Textures/FlagCaptured.png" frames="3" frameWidth="36" frameHeight="56" frameTime="0.15"/>
 		<fx kill="Assets/Audio/Fx/enemy_kill.wav" checkpoint="Assets/Audio/Fx/checkpoint.wav"/>
 	</scene>
 
-</config>
+</config>

@@ -69,7 +69,7 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 		entity = std::make_shared<FlyingEnemy>();
 		break;
 	default:
-		LOG("Error in EntityManager::CreateEntity: Unknown entity type");
+		LOG("No Entity Found Error");
 		return nullptr;
 	}
 

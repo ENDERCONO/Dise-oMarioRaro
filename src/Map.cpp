@@ -250,8 +250,7 @@ bool Map::Load(std::string path, std::string fileName)
 		}
 		if (!hasSpawn) LOG("Map has no 'Spawn' object layer, player keeps its default position");
 
-		// Enemies: every <object> of the object layer named "Enemies". The class
-		// ("type" in the TMX) says what to spawn, the position says where.
+		//Enemies: every <object> of the object layer named "Enemies". The class says what to spawn and the position says where.
 		enemySpawns.clear();
 		for (pugi::xml_node group = mapNode.child("objectgroup"); group; group = group.next_sibling("objectgroup"))
 		{
@@ -266,7 +265,7 @@ bool Map::Load(std::string path, std::string fileName)
 
 				float x = obj.attribute("x").as_float();
 				float y = obj.attribute("y").as_float();
-				// A rectangle object has its origin at the top-left: use its centre
+				// A rectangle object has its origin at the top left, adding 0.5x to get to center
 				x += obj.attribute("width").as_float() * 0.5f;
 				y += obj.attribute("height").as_float() * 0.5f;
 				spawn.pos = Vector2D(x, y);
@@ -276,8 +275,7 @@ bool Map::Load(std::string path, std::string fileName)
 		}
 		LOG("Map: %d enemy spawns", (int)enemySpawns.size());
 
-		// Checkpoints: rectangle objects in the layer named "Checkpoints". Each one
-		// becomes a sensor; the player touching it triggers Player::OnCollision.
+		//Checkpoints: rectangle objects in the layer that become a hitbox where player touching it triggers Player::OnCollision, used to save point on respawn.
 		checkpoints.clear();
 		for (pugi::xml_node group = mapNode.child("objectgroup"); group; group = group.next_sibling("objectgroup"))
 		{
@@ -421,10 +419,9 @@ bool Map::FindGroundBelow(float x, float y, float maxDist, float& groundY) const
 	return found;
 }	
 
-// Builds the pathfinding grid from the map's own tile layers, so changing the
-// level in Tiled changes where enemies can go. A layer takes part when its
-// "Navigation" property is true. The tiles are read the same way the
-// colliders are: the collider tile is solid, the damage and pit tiles are hazards.
+// 
+//Builds the pathfinding grid from the map tile layers
+//The collider tile is physic collision, the damage and pit tiles are hazards.
 bool Map::BuildNavigationGrid(std::vector<uint8_t>& cells, int& w, int& h) const
 {
 	if (!mapLoaded) return false;

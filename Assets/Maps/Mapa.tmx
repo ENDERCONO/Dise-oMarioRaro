@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="300" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="16">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="300" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="25">
  <tileset firstgid="1" name="Tilled Dirt-2x" tilewidth="32" tileheight="32" spacing="1" margin="1" tilecount="49" columns="7">
   <image source="Tilled Dirt-2x.png" width="256" height="256"/>
  </tileset>
@@ -38366,7 +38366,7 @@
    <tile/>
    <tile gid="55"/>
    <tile/>
-   <tile gid="55"/>
+   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -38670,14 +38670,14 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile gid="55"/>
+   <tile/>
    <tile gid="556"/>
    <tile gid="556"/>
    <tile gid="556"/>
    <tile gid="556"/>
    <tile gid="557"/>
    <tile/>
-   <tile gid="55"/>
+   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -60049,8 +60049,8 @@
  <layer id="4" name="Collisions" width="300" height="50">
   <properties>
    <property name="Collision" type="bool" value="true"/>
-   <property name="Navigation" type="bool" value="true"/>
    <property name="Draw" type="bool" value="false"/>
+   <property name="Navigation" type="bool" value="true"/>
   </properties>
   <data>
    <tile/>
@@ -68382,24 +68382,6 @@
    <tile/>
    <tile gid="3786"/>
    <tile/>
-   <tile gid="3786"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="3786"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -68408,153 +68390,6 @@
    <tile/>
    <tile/>
    <tile gid="3786"/>
-   <tile gid="3786"/>
-   <tile gid="3786"/>
-   <tile gid="3785"/>
-   <tile gid="3785"/>
-   <tile gid="3785"/>
-   <tile gid="3785"/>
-   <tile gid="3785"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="3785"/>
-   <tile gid="3785"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="3785"/>
-   <tile gid="3785"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="3785"/>
-   <tile gid="3785"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile gid="3785"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -68576,6 +68411,171 @@
    <tile gid="3786"/>
    <tile gid="3786"/>
    <tile gid="3785"/>
+   <tile gid="3785"/>
+   <tile gid="3785"/>
+   <tile gid="3785"/>
+   <tile gid="3785"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="3785"/>
+   <tile gid="3785"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="3785"/>
+   <tile gid="3785"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="3785"/>
+   <tile gid="3785"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="3785"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="3786"/>
+   <tile gid="3786"/>
+   <tile gid="3786"/>
+   <tile gid="3785"/>
    <tile/>
    <tile/>
    <tile/>
@@ -68686,14 +68686,14 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile gid="3786"/>
+   <tile/>
    <tile gid="3785"/>
    <tile gid="3785"/>
    <tile gid="3785"/>
    <tile gid="3785"/>
    <tile gid="3785"/>
    <tile/>
-   <tile gid="3786"/>
+   <tile/>
    <tile/>
    <tile/>
    <tile/>
@@ -75067,13 +75067,10 @@
   <object id="3" name="Walker 2" type="WalkingEnemy" x="816" y="1360">
    <point/>
   </object>
-  <object id="4" name="Walker 3" type="WalkingEnemy" x="976" y="1072">
+  <object id="5" name="Walker 4" type="WalkingEnemy" x="7419.39" y="919.697">
    <point/>
   </object>
-  <object id="5" name="Walker 4" type="WalkingEnemy" x="8144" y="560">
-   <point/>
-  </object>
-  <object id="6" name="Walker 5" type="WalkingEnemy" x="9360" y="368">
+  <object id="6" name="Walker 5" type="WalkingEnemy" x="8112" y="1320">
    <point/>
   </object>
   <object id="7" name="Flyer 1" type="FlyingEnemy" x="1456" y="1232">
@@ -75082,10 +75079,37 @@
   <object id="8" name="Flyer 2" type="FlyingEnemy" x="3216" y="1072">
    <point/>
   </object>
-  <object id="9" name="Flyer 3" type="FlyingEnemy" x="5616" y="1040">
+  <object id="9" name="Flyer 3" type="FlyingEnemy" x="5608" y="1134.67">
    <point/>
   </object>
-  <object id="10" name="Flyer 4" type="FlyingEnemy" x="7120" y="592">
+  <object id="17" name="Flyer 3" type="FlyingEnemy" x="4452" y="1040.61">
+   <point/>
+  </object>
+  <object id="10" name="Flyer 4" type="FlyingEnemy" x="6898.79" y="707.152">
+   <point/>
+  </object>
+  <object id="16" name="Flyer 3" type="FlyingEnemy" x="5456" y="1104">
+   <point/>
+  </object>
+  <object id="18" name="Flyer 3" type="FlyingEnemy" x="3530.3" y="1251.52">
+   <point/>
+  </object>
+  <object id="19" name="Walker 4" type="WalkingEnemy" x="7781.7" y="916.788">
+   <point/>
+  </object>
+  <object id="20" name="Walker 4" type="WalkingEnemy" x="4090.91" y="1118.18">
+   <point/>
+  </object>
+  <object id="21" name="Walker 4" type="WalkingEnemy" x="2018.18" y="1212.12">
+   <point/>
+  </object>
+  <object id="22" name="Walker 4" type="WalkingEnemy" x="7457.33" y="922.667">
+   <point/>
+  </object>
+  <object id="23" name="Walker 4" type="WalkingEnemy" x="7728" y="922">
+   <point/>
+  </object>
+  <object id="24" name="Walker 4" type="WalkingEnemy" x="7622" y="888.667">
    <point/>
   </object>
  </objectgroup>
@@ -75093,7 +75117,7 @@
   <object id="11" name="Checkpoint 1" type="Checkpoint" x="736" y="1280" width="32" height="96"/>
   <object id="12" name="Checkpoint 2" type="Checkpoint" x="2336" y="1312" width="32" height="96"/>
   <object id="13" name="Checkpoint 3" type="Checkpoint" x="3808" y="1184" width="32" height="96"/>
-  <object id="14" name="Checkpoint 4" type="Checkpoint" x="7616" y="480" width="32" height="96"/>
-  <object id="15" name="Checkpoint 5" type="Checkpoint" x="9120" y="352" width="32" height="96"/>
+  <object id="14" name="Checkpoint 4" type="Checkpoint" x="5984" y="992" width="32" height="96"/>
+  <object id="15" name="Checkpoint 5" type="Checkpoint" x="8960" y="703" width="32" height="96"/>
  </objectgroup>
 </map>
