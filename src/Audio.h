@@ -33,6 +33,9 @@ public:
 	// Play a previously loaded WAV
 	bool PlayFx(int fx, int repeat = 0);
 
+    // Called every frame: keeps the music looping
+    bool Update(float dt);
+
 	// Volume control
 	void SetMusicVolume(float volume); // 0.0f - 1.0f
 	void SetSFXVolume(float volume);   // 0.0f - 1.0f

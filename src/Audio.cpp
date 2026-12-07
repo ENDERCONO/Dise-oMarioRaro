@@ -175,13 +175,31 @@ bool Audio::PlayMusic(const char* path, float fadeTime) {
         return false;
     }
 
-    // Queue once (simple play). For looping, requeue when drained (TODO).
+    // Queue the first copy. Audio::Update() queues it again before it ends (loop).
     if (!SDL_PutAudioStreamData(music_stream_, music_data_.buf, music_data_.len)) {
         LOG("Audio: SDL_PutAudioStreamData(music) failed: %s", SDL_GetError());
         return false;
     }
 
     LOG("Audio: playing music %s", path);
+    return true;
+}
+
+bool Audio::Update(float dt)
+{
+    // No music loaded: nothing to loop
+    if (!music_stream_ || music_data_.buf == nullptr || music_data_.len == 0) return true;
+
+    // Bytes in one second of this music: frequency * channels * bytes per sample
+    const int bytesPerSecond = music_data_.spec.freq * music_data_.spec.channels
+        * (SDL_AUDIO_BITSIZE(music_data_.spec.format) / 8);
+
+    // Less than 1 s left queued: add the whole song again before the stream runs dry,
+    // so there is no gap between one repetition and the next
+    if (SDL_GetAudioStreamQueued(music_stream_) < bytesPerSecond)
+    {
+        SDL_PutAudioStreamData(music_stream_, music_data_.buf, music_data_.len);
+    }
     return true;
 }
 
