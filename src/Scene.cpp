@@ -316,6 +316,10 @@ bool Scene::LoadLevel(int id)
 		const char* music = level.attribute("music").as_string();
 		if (music[0] != '\0') engine.audio->PlayMusic(music);
 
+		pugi::xml_node volumeNode = configParameters.child("volume");
+		float musicVolume = volumeNode.attribute("music").as_float(1.0f);
+		engine.audio->SetMusicVolume(musicVolume);
+
 		currentLevel = id;
 		if (player) player->Respawn();
 		LOG("Level %d loaded", id);

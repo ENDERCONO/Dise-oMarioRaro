@@ -123,6 +123,8 @@ private:
 	// Audio fx
 	int pickCoinFxId;
 	int jumpFxId = 0;
+	int dashFxId = 0;
+	int deathFxId = 0;
 
 	// Spikes only hurt when the player is NOT moving up through them. We count the spike
 	// sensors the player overlaps and check the vertical speed every frame.

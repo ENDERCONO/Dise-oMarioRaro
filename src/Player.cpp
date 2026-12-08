@@ -62,6 +62,8 @@ bool Player::Start()
 	// Audio effect path from config.xml
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx(parameters.child("audiofx").attribute("path").as_string());
 	jumpFxId = Engine::GetInstance().audio->LoadFx(parameters.child("jumpfx").attribute("path").as_string());
+	dashFxId = Engine::GetInstance().audio->LoadFx(parameters.child("dashfx").attribute("path").as_string());
+	deathFxId = Engine::GetInstance().audio->LoadFx(parameters.child("deathfx").attribute("path").as_string());
 
 	// L08: TODO 5: Add physics to the player - create the physics body: a CAPSULE (CreateCapsule) with fixed rotation, so the player does not roll
 	// Capsule + fixed rotation: no rolling, and no bumping over the seams between tile rectangles
@@ -213,6 +215,7 @@ void Player::Dash(float dt)
 		dashing = true;
 		canDash = false;
 		dashTimer = dashDuration;
+		Engine::GetInstance().audio->PlayFx(dashFxId);
 	}
 	if (!dashing) return;
 
@@ -322,6 +325,7 @@ void Player::Die()
 	deathTimer = deathDelay;
 	anims.SetCurrent("die");
 	dashing = false;
+	Engine::GetInstance().audio->PlayFx(deathFxId);
 	LOG("Player died");
 }
 

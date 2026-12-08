@@ -43,6 +43,8 @@
 			<spikes riseSpeed="1.0"/>
 			<audiofx path="Assets/Audio/Fx/coin-collision-sound-342335.wav"/>
 			<jumpfx path="Assets/Audio/Fx/jump.wav"/>
+			<dashfx path="Assets/Audio/Fx/dash.wav"/>
+			<deathfx path="Assets/Audio/Fx/playerDeath.wav"/>
 		</player>
 
 		<!-- Speeds are m/s (50 px = 1 m). Perception range / patrol range are in pixels (32 px = 1 tile). -->
@@ -77,6 +79,7 @@
 			   music="Assets/Audio/Music/gameplay.wav"/>
 		<checkpoint texture="Assets/Textures/FlagIdle.png" capturedTexture="Assets/Textures/FlagCaptured.png" frames="3" frameWidth="36" frameHeight="56" frameTime="0.15"/>
 		<fx kill="Assets/Audio/Fx/enemy_kill.wav" checkpoint="Assets/Audio/Fx/checkpoint.wav"/>
+		<volume music="0.3"/>
 	</scene>
 
 </config>
