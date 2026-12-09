@@ -401,3 +401,5 @@ FodyWeavers.xsd
 /vcpkg
 CLAUDE.md
 savegame.xml
+Spikewood/
+*.zip
