@@ -1,4 +1,4 @@
-# Platformer — Assignment 2 (Enemies, Pathfinding and Save State)
+# Platformer - Assignment 2 (Enemies, Pathfinding and Save State)
 
 **Video Game Development (804237 DESVJ) · CITM UPC · 2026-27**
 
@@ -27,8 +27,8 @@ way kills you. Touch a flag (checkpoint) to save automatically and set your resp
 | F11 | Enable / disable the 30 fps cap |
 
 ## What is implemented
-- **Walking enemy** (`WalkingEnemy`): patrols a platform, turns at ledges/walls; when it sees you it walks and **falls** down to lower platforms along an A* path. 5 in the level.
-- **Flying enemy** (`FlyingEnemy`): patrols in the air; chases along an A* path through free tiles (8 directions, no corner cutting). 4 in the level.
+- **Walking enemy** (`WalkingEnemy`): patrols a platform, turns at ledges/walls; when it sees you it walks and **falls** down to lower platforms along an A* path. 10 in the level.
+- **Flying enemy** (`FlyingEnemy`): patrols in the air; chases along an A* path through free tiles (8 directions, no corner cutting). 7 in the level.
 - Both inherit from `Entity` (through the shared `Enemy` base) and are created, updated, drawn and cleaned up by `EntityManager`.
 - **Perception**: patrol → chase inside the range, back to patrol when you get away (hysteresis) — **plus line of sight** (extra): a wall hides you.
 - **Killing**: jump on an enemy → death animation + sound + player bounce.
@@ -36,7 +36,7 @@ way kills you. Touch a flag (checkpoint) to save automatically and set your resp
 - **Pathfinding** (`NavGrid` + `Pathfinding` module): grid built from the tile layer flagged `Navigation` in Tiled; path recalculated every 0.4 s while chasing; drawn live with **F9**.
 - **Save / load**: F5 / F6 write `savegame.xml` next to the exe (player, checkpoint, every enemy's position and dead flag). The authored map in `Assets` is never touched.
 - **Checkpoints**: `Checkpoints` object layer; autosave + sound + message + flag turns green; dying respawns at the last checkpoint passed (1 s spawn protection).
-- **Audio**: jump, enemy kill, checkpoint fx, level music.
+- **Audio**: fx for jump, dash, player death, enemy kill and checkpoint; level music with its volume set in config.xml.
 - **Extra — pathfinding budget**: at most `maxPathsPerFrame` searches per frame (config.xml); the F9 overlay shows paths/frame, A* nodes and ms.
 - **Extra — line-of-sight perception.**
 
